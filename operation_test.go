@@ -2390,6 +2390,14 @@ func TestFindTypeDefCoreLib(t *testing.T) {
 	assert.NotNil(t, s)
 }
 
+func TestFindTypeDefCoreLibWithGenericMethod(t *testing.T) {
+	t.Parallel()
+
+	s, err := findTypeDef("math/rand/v2", "Rand")
+	assert.NoError(t, err)
+	assert.NotNil(t, s)
+}
+
 func TestFindTypeDefExternalPkg(t *testing.T) {
 	t.Parallel()
 

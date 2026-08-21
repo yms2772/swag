@@ -18,6 +18,18 @@ func TestPackagesDefinitions_ParseFile(t *testing.T) {
 	assert.Equal(t, 1, len(pd.files))
 }
 
+func TestPackagesDefinitions_ParseFileWithGenericMethod(t *testing.T) {
+	pd := NewPackagesDefinitions()
+	src := `package api
+
+type Store struct{}
+
+func (Store) Get[T any](value T) T { return value }
+`
+
+	assert.NoError(t, pd.ParseFile("api", "api.go", src, ParseAll))
+}
+
 func TestPackagesDefinitions_collectAstFile(t *testing.T) {
 	pd := PackagesDefinitions{}
 	fileSet := token.NewFileSet()
@@ -190,6 +202,16 @@ func TestPackagesDefinitions_FindTypeSpec(t *testing.T) {
 
 	assert.Equal(t, &userDef, pkg.FindTypeSpec("user.Model", nil))
 	assert.Equal(t, nilDef, pkg.FindTypeSpec("Model", nil))
+}
+
+func TestPackagesDefinitions_loadExternalPackageWithGo127GenericMethodDependency(t *testing.T) {
+	pd := NewPackagesDefinitions()
+
+	assert.NoError(t, pd.loadExternalPackage("net/http"))
+	assert.Contains(t, pd.packages, "net/http")
+	assert.Contains(t, pd.packages["net/http"].TypeDefinitions, "Cookie")
+	assert.Contains(t, pd.packages, "math/rand/v2")
+	assert.Contains(t, pd.packages["math/rand/v2"].TypeDefinitions, "Rand")
 }
 
 func TestPackage_rangeFiles(t *testing.T) {
